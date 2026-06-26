@@ -1,0 +1,16 @@
+{
+  "manifest_version": 3,
+  "name": "Glassy New Tab",
+  "version": "1.0.0",
+  "description": "A premium liquid glass new tab dashboard.",
+  "chrome_url_overrides": {
+    "newtab": "index.html"
+  },
+  "permissions": [
+    "storage",
+    "topSites"
+  ],
+  "icons": {
+    "128": "favicon.svg"
+  }
+}
