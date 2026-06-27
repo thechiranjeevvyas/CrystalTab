@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { motion, useSpring } from 'framer-motion';
+import { motion, useSpring, AnimatePresence } from 'framer-motion';
 import { useSettings } from '../../context/SettingsContext';
 
 export const Wallpaper: React.FC = () => {
@@ -17,7 +17,7 @@ export const Wallpaper: React.FC = () => {
       const x = (e.clientX / innerWidth) - 0.5;
       const y = (e.clientY / innerHeight) - 0.5;
       
-      // Scale down movement for subtle parallax (-15px to 15px max)
+      // Scale down movement for subtle parallax (-25px to 25px max)
       parallaxX.set(x * -25);
       parallaxY.set(y * -25);
     };
@@ -35,11 +35,17 @@ export const Wallpaper: React.FC = () => {
     // Check if it's a custom uploaded image (base64 or URL)
     if (wp.startsWith('data:') || wp.startsWith('http') || wp.startsWith('blob:')) {
       return (
-        <img
+        <motion.img
+          key={wp}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.5 }}
           src={wp}
           alt="Custom Wallpaper"
-          className="w-[105%] h-[105%] object-cover absolute inset-[-2.5%]"
+          className="w-[105%] h-[105%] absolute inset-[-2.5%]"
           style={{
+            objectFit: settings.wallpaperPosition || 'cover',
             filter: `blur(${settings.wallpaperBlur}px) brightness(${settings.wallpaperBrightness}%)`,
           }}
         />
@@ -50,7 +56,12 @@ export const Wallpaper: React.FC = () => {
     switch (wp) {
       case 'aurora-borealis':
         return (
-          <div 
+          <motion.div 
+            key="aurora-borealis"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.5 }}
             className="w-[105%] h-[105%] absolute inset-[-2.5%] overflow-hidden bg-[#050B14]"
             style={{
               filter: `blur(${settings.wallpaperBlur}px) brightness(${settings.wallpaperBrightness}%)`,
@@ -83,12 +94,17 @@ export const Wallpaper: React.FC = () => {
               transition={{ duration: 22, repeat: Infinity, ease: "easeInOut" }}
               className="absolute -bottom-[20%] left-[20%] w-[60%] h-[50%] rounded-full bg-gradient-to-tr from-[#0284c7]/20 to-[#0d9488]/10 blur-[110px]"
             />
-          </div>
+          </motion.div>
         );
 
       case 'tahoe-sunset':
         return (
-          <div 
+          <motion.div 
+            key="tahoe-sunset"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.5 }}
             className="w-[105%] h-[105%] absolute inset-[-2.5%] overflow-hidden bg-[#0f0a1c]"
             style={{
               filter: `blur(${settings.wallpaperBlur}px) brightness(${settings.wallpaperBrightness}%)`,
@@ -118,12 +134,17 @@ export const Wallpaper: React.FC = () => {
               transition={{ duration: 25, repeat: Infinity, ease: "easeInOut" }}
               className="absolute top-[20%] right-[30%] w-[45%] h-[45%] rounded-full bg-[#ea580c]/15 blur-[100px]"
             />
-          </div>
+          </motion.div>
         );
 
       case 'obsidian-noir':
         return (
-          <div 
+          <motion.div 
+            key="obsidian-noir"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.5 }}
             className="w-[105%] h-[105%] absolute inset-[-2.5%] bg-gradient-to-tr from-[#08080c] via-[#121217] to-[#1c1c24]"
             style={{
               filter: `blur(${settings.wallpaperBlur}px) brightness(${settings.wallpaperBrightness}%)`,
@@ -135,7 +156,12 @@ export const Wallpaper: React.FC = () => {
       default:
         // Premium liquid mesh gradient
         return (
-          <div 
+          <motion.div 
+            key="default-gradient"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.5 }}
             className="w-[105%] h-[105%] absolute inset-[-2.5%] overflow-hidden bg-[#030108]"
             style={{
               filter: `blur(${settings.wallpaperBlur}px) brightness(${settings.wallpaperBrightness}%)`,
@@ -168,7 +194,7 @@ export const Wallpaper: React.FC = () => {
               transition={{ duration: 15, repeat: Infinity, ease: "easeInOut" }}
               className="absolute bottom-[-15%] left-[15%] w-[50%] h-[50%] rounded-full bg-gradient-to-tr from-[#ff007f]/15 to-[#8a2be2]/10 blur-[120px]"
             />
-          </div>
+          </motion.div>
         );
     }
   };
@@ -181,8 +207,16 @@ export const Wallpaper: React.FC = () => {
       }}
       className="fixed inset-0 w-full h-full z-[-1] overflow-hidden pointer-events-none scale-[1.05]"
     >
-      {renderWallpaperContent()}
+      <AnimatePresence mode="popLayout">
+        {renderWallpaperContent()}
+      </AnimatePresence>
       
+      {/* Background Overlay */}
+      <div 
+        className="absolute inset-0 bg-black pointer-events-none transition-opacity duration-300"
+        style={{ opacity: (settings.wallpaperOverlayOpacity ?? 20) / 100 }}
+      />
+
       {/* Fine noise layer overlaid on background */}
       <div className="absolute inset-0 noise-overlay opacity-[0.035] pointer-events-none" />
       

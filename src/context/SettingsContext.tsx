@@ -12,6 +12,19 @@ export interface WidgetsVisibility {
   aiShortcuts: boolean;
 }
 
+export interface DockShortcut {
+  id: string;
+  name: string;
+  url: string;
+  iconName: string;
+}
+
+const DEFAULT_SHORTCUTS: DockShortcut[] = [
+  { id: 'google', name: 'Google', url: 'https://google.com', iconName: 'google' },
+  { id: 'gmail', name: 'Gmail', url: 'https://mail.google.com', iconName: 'gmail' },
+  { id: 'youtube', name: 'YouTube', url: 'https://youtube.com', iconName: 'youtube' },
+];
+
 export interface Settings {
   theme: 'dark' | 'light';
   accentColor: string;
@@ -25,6 +38,9 @@ export interface Settings {
   wallpaper: string; // URL, Base64 or local identifier
   wallpaperBlur: number; // 0 to 40
   wallpaperBrightness: number; // 0 to 100
+  wallpaperOverlayOpacity: number; // 0 to 100
+  wallpaperPosition: 'cover' | 'contain';
+  dockShortcuts: DockShortcut[];
   animationSpeed: 'slow' | 'normal' | 'fast';
   widgetsVisible: WidgetsVisibility;
 }
@@ -34,7 +50,7 @@ const DEFAULT_SETTINGS: Settings = {
   accentColor: '#8a2be2', // High-end purple default
   glassIntensity: 50,
   blurAmount: 24,
-  greeting: 'Staff Engineer',
+  greeting: '', // Empty on first launch, will show 'Click to set your name'
   clockFormat: '12h',
   weatherLocation: 'Cupertino',
   dockPosition: 'bottom',
@@ -42,6 +58,9 @@ const DEFAULT_SETTINGS: Settings = {
   wallpaper: 'default-gradient',
   wallpaperBlur: 0,
   wallpaperBrightness: 70,
+  wallpaperOverlayOpacity: 20,
+  wallpaperPosition: 'cover',
+  dockShortcuts: DEFAULT_SHORTCUTS,
   animationSpeed: 'normal',
   widgetsVisible: {
     clock: true,

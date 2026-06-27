@@ -211,50 +211,118 @@ export const Settings: React.FC<SettingsProps> = ({ isOpen, onClose }) => {
                   </div>
 
                   {/* Custom File Upload */}
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-col gap-2">
                     <input
                       ref={fileInputRef}
                       type="file"
-                      accept="image/*"
+                      accept="image/png, image/jpeg, image/jpg, image/webp"
                       onChange={handleWallpaperUpload}
                       className="hidden"
                     />
-                    <GlassButton
-                      onClick={() => fileInputRef.current?.click()}
-                      className="w-full py-1.5 text-xs font-bold flex items-center justify-center gap-1.5"
-                    >
-                      <Upload size={12} />
-                      Upload Wallpaper
-                    </GlassButton>
+                    <div className="flex gap-2">
+                      <GlassButton
+                        onClick={() => fileInputRef.current?.click()}
+                        className="w-full py-1.5 text-xs font-bold flex items-center justify-center gap-1.5"
+                      >
+                        <Upload size={12} />
+                        Upload Wallpaper
+                      </GlassButton>
+                      
+                      {settings.wallpaper !== 'default-gradient' && (
+                        <button
+                          onClick={() => {
+                            updateSettings({
+                              wallpaper: 'default-gradient',
+                              wallpaperBlur: 0,
+                              wallpaperBrightness: 70,
+                              wallpaperOverlayOpacity: 20,
+                              wallpaperPosition: 'cover'
+                            });
+                          }}
+                          className="
+                            flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-bold
+                            text-rose-400 hover:text-rose-300 bg-rose-500/10 hover:bg-rose-500/15
+                            border border-rose-500/20 rounded-xl transition-all cursor-pointer
+                          "
+                          title="Reset to default"
+                        >
+                          <RotateCcw size={12} />
+                        </button>
+                      )}
+                    </div>
+
+                    {/* Uploaded Wallpaper Preview */}
+                    {(settings.wallpaper.startsWith('data:') || settings.wallpaper.startsWith('http') || settings.wallpaper.startsWith('blob:')) && (
+                      <div className="relative w-full h-24 rounded-xl overflow-hidden border border-white/10 mt-1 bg-black/45">
+                        <img 
+                          src={settings.wallpaper} 
+                          className="w-full h-full object-cover" 
+                          alt="Wallpaper Preview" 
+                        />
+                        <div className="absolute inset-0 bg-black/30 flex items-center justify-center pointer-events-none">
+                          <span className="text-[10px] font-semibold text-white/80 bg-black/60 px-2 py-1 rounded-md backdrop-blur-sm">
+                            Custom Image Active
+                          </span>
+                        </div>
+                      </div>
+                    )}
                   </div>
 
-                  {/* Wallpaper Blur/Brightness */}
-                  <div className="space-y-2 border-t border-white/5 pt-2 mt-2">
+                  {/* Wallpaper Blur/Brightness/Position/Overlay */}
+                  <div className="space-y-3 border-t border-white/5 pt-3 mt-2">
                     <div className="flex justify-between items-center text-xs font-bold text-white/80">
-                      <span>Wallpaper Blur</span>
+                      <span>Background Blur</span>
                       <span className="text-white/40">{settings.wallpaperBlur}px</span>
                     </div>
                     <input
                       type="range"
                       min="0"
-                      max="30"
+                      max="40"
                       value={settings.wallpaperBlur}
                       onChange={(e) => updateSettings({ wallpaperBlur: parseInt(e.target.value) })}
                       className="w-full accent-accent h-1 bg-white/10 rounded-lg cursor-pointer appearance-none"
                     />
 
-                    <div className="flex justify-between items-center text-xs font-bold text-white/80 mt-2">
-                      <span>Wallpaper Dimming</span>
-                      <span className="text-white/40">{100 - settings.wallpaperBrightness}%</span>
+                    <div className="flex justify-between items-center text-xs font-bold text-white/80 mt-1">
+                      <span>Background Brightness</span>
+                      <span className="text-white/40">{settings.wallpaperBrightness}%</span>
                     </div>
                     <input
                       type="range"
-                      min="30"
+                      min="0"
                       max="100"
                       value={settings.wallpaperBrightness}
                       onChange={(e) => updateSettings({ wallpaperBrightness: parseInt(e.target.value) })}
                       className="w-full accent-accent h-1 bg-white/10 rounded-lg cursor-pointer appearance-none"
                     />
+
+                    <div className="flex justify-between items-center text-xs font-bold text-white/80 mt-1">
+                      <span>Background Overlay Opacity</span>
+                      <span className="text-white/40">{settings.wallpaperOverlayOpacity ?? 20}%</span>
+                    </div>
+                    <input
+                      type="range"
+                      min="0"
+                      max="100"
+                      value={settings.wallpaperOverlayOpacity ?? 20}
+                      onChange={(e) => updateSettings({ wallpaperOverlayOpacity: parseInt(e.target.value) })}
+                      className="w-full accent-accent h-1 bg-white/10 rounded-lg cursor-pointer appearance-none"
+                    />
+
+                    <div className="flex justify-between items-center mt-1">
+                      <span className="text-xs font-bold text-white/80">Background Position</span>
+                      <select
+                        value={settings.wallpaperPosition || 'cover'}
+                        onChange={(e) => updateSettings({ wallpaperPosition: e.target.value as 'cover' | 'contain' })}
+                        className="
+                          bg-black/45 text-xs text-white/80 rounded-xl px-2.5 py-1 outline-none
+                          border border-white/10 transition-colors focus:border-accent/40
+                        "
+                      >
+                        <option value="cover">Cover (Fill Screen)</option>
+                        <option value="contain">Contain (Fit Image)</option>
+                      </select>
+                    </div>
                   </div>
                 </div>
               </div>

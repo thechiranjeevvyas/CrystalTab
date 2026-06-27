@@ -128,7 +128,11 @@ const AppContent: React.FC = () => {
       <Wallpaper />
 
       {/* Main Content Layout Container */}
-      <main className="w-full flex-1 flex flex-col items-center justify-start pt-16 px-6 relative z-10 pb-36">
+      <main className={`w-full flex-1 flex flex-col items-center justify-start relative z-10 ${
+        settings.dockPosition === 'left' ? 'pl-24 pr-6 sm:pl-28 pt-16 pb-16' :
+        settings.dockPosition === 'right' ? 'pr-24 pl-6 sm:pr-28 pt-16 pb-16' :
+        'px-6 pt-16 pb-44'
+      }`}>
         
         {/* Dynamic Clock & Greeting */}
         {settings.widgetsVisible.clock && (
