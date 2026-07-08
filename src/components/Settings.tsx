@@ -41,14 +41,45 @@ export const Settings: React.FC<SettingsProps> = ({ isOpen, onClose }) => {
   const { settings, updateSettings, updateWidgetVisibility, resetSettings } = useSettings();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Handle custom wallpaper uploads
+  // Handle custom wallpaper uploads with optimization/compression
   const handleWallpaperUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
       const reader = new FileReader();
       reader.onloadend = () => {
         if (typeof reader.result === 'string') {
-          updateSettings({ wallpaper: reader.result });
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            let width = img.width;
+            let height = img.height;
+            
+            // Limit resolution to 1920px width/height for fast loading & storage compliance
+            const maxDimension = 1920;
+            if (width > maxDimension || height > maxDimension) {
+              if (width > height) {
+                height = Math.round((height * maxDimension) / width);
+                width = maxDimension;
+              } else {
+                width = Math.round((width * maxDimension) / height);
+                height = maxDimension;
+              }
+            }
+            
+            canvas.width = width;
+            canvas.height = height;
+            
+            const ctx = canvas.getContext('2d');
+            if (ctx) {
+              ctx.drawImage(img, 0, 0, width, height);
+              // Export as compressed jpeg (quality: 0.75) for small storage footprint
+              const compressedBase64 = canvas.toDataURL('image/jpeg', 0.75);
+              updateSettings({ wallpaper: compressedBase64 });
+            } else {
+              updateSettings({ wallpaper: reader.result as string });
+            }
+          };
+          img.src = reader.result;
         }
       };
       reader.readAsDataURL(file);
@@ -80,7 +111,7 @@ export const Settings: React.FC<SettingsProps> = ({ isOpen, onClose }) => {
             "
           >
             {/* Header */}
-            <div className="flex justify-between items-center border-b border-white/10 pb-4 mb-4">
+            <div className="flex-shrink-0 flex justify-between items-center border-b border-white/10 pb-4 mb-4">
               <div className="flex items-center gap-2">
                 <Sliders className="w-5 h-5 text-accent" />
                 <h2 className="text-xl font-bold text-white tracking-tight">Preferences</h2>
@@ -94,7 +125,7 @@ export const Settings: React.FC<SettingsProps> = ({ isOpen, onClose }) => {
             </div>
 
             {/* Scrollable Contents */}
-            <div className="flex-1 overflow-y-auto pr-1 space-y-5 custom-scrollbar">
+            <div className="flex-1 overflow-y-auto pr-1 pb-8 space-y-5 custom-scrollbar">
               
               {/* Category: Theme & Colors */}
               <div className="space-y-3">
@@ -464,7 +495,7 @@ export const Settings: React.FC<SettingsProps> = ({ isOpen, onClose }) => {
             </div>
 
             {/* Footer Reset button */}
-            <div className="border-t border-white/10 pt-4 mt-4 flex items-center justify-between">
+            <div className="flex-shrink-0 border-t border-white/10 pt-4 mt-4 flex items-center justify-between">
               <span className="text-[10px] font-semibold text-white/20">Version 1.0.0 (Staff Extension)</span>
               <button 
                 onClick={resetSettings}
